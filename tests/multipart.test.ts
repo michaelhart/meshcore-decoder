@@ -1,4 +1,4 @@
-// Copyright (c) 2025 Michael Hart: https://github.com/michaelhart/meshcore-decoder
+// Copyright (c) 2026 Michael Hart: https://github.com/michaelhart/meshcore-decoder
 // MIT License
 
 import { MeshCorePacketDecoder, PayloadType, AckPayload, MultipartPayload } from '../src';
