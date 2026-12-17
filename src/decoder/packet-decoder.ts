@@ -343,7 +343,15 @@ export class MeshCorePacketDecoder {
           delete result.segments;
         }
       } else if (payloadType === PayloadType.Path) {
-        decodedPayload = PathPayloadDecoder.decode(payloadBytes);
+        const result = PathPayloadDecoder.decode(payloadBytes, {
+          includeSegments: includeStructure,
+          segmentOffset: 0
+        });
+        decodedPayload = result;
+        if (result?.segments) {
+          payloadSegments.push(...result.segments);
+          delete result.segments;
+        }
       } else if (payloadType === PayloadType.TextMessage) {
         const result = TextMessagePayloadDecoder.decode(payloadBytes, {
           includeSegments: includeStructure,

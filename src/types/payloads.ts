@@ -97,11 +97,18 @@ export interface AckPayload extends BasePayload {
 }
 
 export interface PathPayload extends BasePayload {
-  pathLength: number;
-  pathHashSize: number;
-  pathHashes: string[];
-  extraType: number;
-  extraData: string;
+  destinationHash: string;
+  sourceHash: string;
+  cipherMac: string;
+  ciphertext: string; // raw encrypted data as hex
+  ciphertextLength: number;
+  decrypted?: {
+    pathLength: number;
+    pathHashSize: number;
+    pathHashes: string[];
+    extraType: number;
+    extraData: string;
+  };
 }
 
 export interface ResponsePayload extends BasePayload {
