@@ -61,38 +61,16 @@ export class MeshCorePacketDecoder {
     packet: DecodedPacket;
     structure: PacketStructure;
   } {
-    const bytes = hexToBytes(hexData);
+    let bytes: Uint8Array;
+    try {
+      bytes = hexToBytes(hexData);
+    } catch (error) {
+      return this.invalidResult(hexData, 0, error instanceof Error ? error.message : 'Invalid hex string');
+    }
     const segments: PacketSegment[] = [];
     
     if (bytes.length < 2) {
-      const errorPacket: DecodedPacket = {
-        messageHash: '',
-        routeType: RouteType.Flood,
-        payloadType: PayloadType.RawCustom,
-        payloadVersion: PayloadVersion.Version1,
-        pathLength: 0,
-        pathHashSize: 1,
-        path: null,
-        payload: { raw: '', decoded: null },
-        totalBytes: bytes.length,
-        isValid: false,
-        errors: ['Packet too short (minimum 2 bytes required)']
-      };
-
-      const errorStructure: PacketStructure = {
-        segments: [],
-        totalBytes: bytes.length,
-        rawHex: hexData.toUpperCase(),
-        messageHash: '',
-        payload: {
-          segments: [],
-          hex: '',
-          startByte: 0,
-          type: 'Unknown'
-        }
-      };
-
-      return { packet: errorPacket, structure: errorStructure };
+      return this.invalidResult(hexData, bytes.length, 'Packet too short (minimum 2 bytes required)');
     }
 
     try {
@@ -435,35 +413,45 @@ export class MeshCorePacketDecoder {
       return { packet, structure };
 
     } catch (error) {
-      const errorPacket: DecodedPacket = {
-        messageHash: '',
-        routeType: RouteType.Flood,
-        payloadType: PayloadType.RawCustom,
-        payloadVersion: PayloadVersion.Version1,
-        pathLength: 0,
-        pathHashSize: 1,
-        path: null,
-        payload: { raw: '', decoded: null },
-        totalBytes: bytes.length,
-        isValid: false,
-        errors: [error instanceof Error ? error.message : 'Unknown decoding error']
-      };
-
-      const errorStructure: PacketStructure = {
-        segments: [],
-        totalBytes: bytes.length,
-        rawHex: hexData.toUpperCase(),
-        messageHash: '',
-        payload: {
-          segments: [],
-          hex: '',
-          startByte: 0,
-          type: 'Unknown'
-        }
-      };
-
-      return { packet: errorPacket, structure: errorStructure };
+      return this.invalidResult(hexData, bytes.length, error instanceof Error ? error.message : 'Unknown decoding error');
     }
+  }
+
+  /**
+   * Build the result returned for input that cannot be parsed as a packet
+   */
+  private static invalidResult(hexData: string, totalBytes: number, error: string): {
+    packet: DecodedPacket;
+    structure: PacketStructure;
+  } {
+    const errorPacket: DecodedPacket = {
+      messageHash: '',
+      routeType: RouteType.Flood,
+      payloadType: PayloadType.RawCustom,
+      payloadVersion: PayloadVersion.Version1,
+      pathLength: 0,
+      pathHashSize: 1,
+      path: null,
+      payload: { raw: '', decoded: null },
+      totalBytes,
+      isValid: false,
+      errors: [error]
+    };
+
+    const errorStructure: PacketStructure = {
+      segments: [],
+      totalBytes,
+      rawHex: hexData.toUpperCase(),
+      messageHash: '',
+      payload: {
+        segments: [],
+        hex: '',
+        startByte: 0,
+        type: 'Unknown'
+      }
+    };
+
+    return { packet: errorPacket, structure: errorStructure };
   }
 
   /**
@@ -516,8 +504,14 @@ export class MeshCorePacketDecoder {
    * Validate packet format without full decoding
    */
   static validate(hexData: string): ValidationResult {
-    const bytes = hexToBytes(hexData);
     const errors: string[] = [];
+    let bytes: Uint8Array;
+    try {
+      bytes = hexToBytes(hexData);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : 'Invalid hex string');
+      return { isValid: false, errors };
+    }
 
     if (bytes.length < 2) {
       errors.push('Packet too short (minimum 2 bytes required)');

@@ -37,4 +37,36 @@ describe('Malformed input', () => {
       expect(MeshCorePacketDecoder.validate(hex)).toEqual({ isValid: false, errors: [error] });
     });
   });
+
+  describe('Invalid hex', () => {
+    const cases: [string, string, string][] = [
+      ['invalid characters', '0D04ZZ', 'Invalid hex string: invalid character at position 4'],
+      ['an odd number of digits', '0D04B', 'Invalid hex string: odd length']
+    ];
+
+    it.each(cases)('should return an error for %s', async (_name, hex, error) => {
+      for (const packet of [
+        MeshCorePacketDecoder.decode(hex),
+        await MeshCorePacketDecoder.decodeWithVerification(hex)
+      ]) {
+        expect(packet.isValid).toBe(false);
+        expect(packet.errors).toEqual([error]);
+        expect(packet.totalBytes).toBe(0);
+        expect(packet.payload.decoded).toBeNull();
+      }
+
+      expect(MeshCorePacketDecoder.validate(hex)).toEqual({ isValid: false, errors: [error] });
+    });
+
+    it.each(cases)('should return an empty structure for %s', async (_name, hex) => {
+      for (const structure of [
+        MeshCorePacketDecoder.analyzeStructure(hex),
+        await MeshCorePacketDecoder.analyzeStructureWithVerification(hex)
+      ]) {
+        expect(structure.segments).toEqual([]);
+        expect(structure.payload.segments).toEqual([]);
+        expect(structure.rawHex).toBe(hex);
+      }
+    });
+  });
 });

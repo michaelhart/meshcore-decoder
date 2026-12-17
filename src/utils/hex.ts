@@ -27,8 +27,9 @@ export function hexToBytes(hex: string): Uint8Array {
   const cleanHex = hex.replace(/\s/g, '').toUpperCase();
   
   // Validate hex string
-  if (!/^[0-9A-F]*$/.test(cleanHex)) {
-    throw new Error(`Invalid hex string: invalid characters at position 0`);
+  const invalidIndex = cleanHex.search(/[^0-9A-F]/);
+  if (invalidIndex !== -1) {
+    throw new Error(`Invalid hex string: invalid character at position ${invalidIndex}`);
   }
   
   if (cleanHex.length % 2 !== 0) {
