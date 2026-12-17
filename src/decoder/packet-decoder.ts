@@ -18,6 +18,9 @@ import { PathPayloadDecoder } from './payload-decoders/path';
 import { TextMessagePayloadDecoder } from './payload-decoders/text-message';
 import { ControlPayloadDecoder } from './payload-decoders/control';
 
+// Longest path the firmware accepts, in bytes (MAX_PATH_SIZE in MeshCore.h)
+const MAX_PATH_SIZE = 64;
+
 export class MeshCorePacketDecoder {
   /**
    * Decode a raw packet from hex string
@@ -176,6 +179,9 @@ export class MeshCorePacketDecoder {
 
       if (pathHashSize === 4) {
         throw new Error('Invalid path length byte: reserved hash size (bits 7:6 = 11)');
+      }
+      if (pathByteLength > MAX_PATH_SIZE) {
+        throw new Error(`Invalid path length byte: ${pathByteLength} bytes exceeds the ${MAX_PATH_SIZE}-byte path limit`);
       }
 
       if (includeStructure) {
@@ -541,6 +547,8 @@ export class MeshCorePacketDecoder {
 
         if (hashSize === 4) {
           errors.push('Invalid path length byte: reserved hash size (bits 7:6 = 11)');
+        } else if (byteLength > MAX_PATH_SIZE) {
+          errors.push(`Invalid path length byte: ${byteLength} bytes exceeds the ${MAX_PATH_SIZE}-byte path limit`);
         }
         if (bytes.length < offset + byteLength) {
           errors.push('Packet too short for path data');
