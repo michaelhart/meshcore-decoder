@@ -17,6 +17,7 @@ import { AnonRequestPayloadDecoder } from './payload-decoders/anon-request';
 import { AckPayloadDecoder } from './payload-decoders/ack';
 import { PathPayloadDecoder } from './payload-decoders/path';
 import { TextMessagePayloadDecoder } from './payload-decoders/text-message';
+import { MultipartPayloadDecoder } from './payload-decoders/multipart';
 import { ControlPayloadDecoder } from './payload-decoders/control';
 
 // Longest path the firmware accepts, in bytes (MAX_PATH_SIZE in MeshCore.h)
@@ -366,6 +367,16 @@ export class MeshCorePacketDecoder {
         }
       } else if (payloadType === PayloadType.TextMessage) {
         const result = TextMessagePayloadDecoder.decode(payloadBytes, {
+          includeSegments: includeStructure,
+          segmentOffset: 0
+        });
+        decodedPayload = result;
+        if (result?.segments) {
+          payloadSegments.push(...result.segments);
+          delete result.segments;
+        }
+      } else if (payloadType === PayloadType.Multipart) {
+        const result = MultipartPayloadDecoder.decode(payloadBytes, {
           includeSegments: includeStructure,
           segmentOffset: 0
         });

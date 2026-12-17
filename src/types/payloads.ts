@@ -108,6 +108,14 @@ export interface AckPayload extends BasePayload {
   checksum: string;
 }
 
+// One packet of a multi-packet sequence
+export interface MultipartPayload extends BasePayload {
+  remaining: number; // packets in the sequence still to be sent (0-15)
+  partType: PayloadType; // payload type carried by this part
+  partData: string; // hex
+  decodedPart: AckPayload | null; // Ack is the only part type MeshCore defines so far
+}
+
 export interface PathPayload extends BasePayload {
   destinationHash: string;
   sourceHash: string;
@@ -177,6 +185,7 @@ export type PayloadData =
   | TextMessagePayload 
   | AnonRequestPayload 
   | AckPayload 
+  | MultipartPayload
   | PathPayload
   | ResponsePayload
   | ControlPayload;

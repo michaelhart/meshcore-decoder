@@ -17,6 +17,7 @@ export type {
   TextMessagePayload, 
   AnonRequestPayload, 
   AckPayload, 
+  MultipartPayload,
   PathPayload,
   ResponsePayload,
   ControlPayloadBase,
