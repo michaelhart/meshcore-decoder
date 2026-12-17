@@ -10,6 +10,7 @@ import { MeshCoreKeyStore } from '../crypto/key-manager';
 import { AdvertPayloadDecoder } from './payload-decoders/advert';
 import { TracePayloadDecoder } from './payload-decoders/trace';
 import { GroupTextPayloadDecoder } from './payload-decoders/group-text';
+import { GroupDataPayloadDecoder } from './payload-decoders/group-data';
 import { RequestPayloadDecoder } from './payload-decoders/request';
 import { ResponsePayloadDecoder } from './payload-decoders/response';
 import { AnonRequestPayloadDecoder } from './payload-decoders/anon-request';
@@ -293,6 +294,17 @@ export class MeshCorePacketDecoder {
         }
       } else if (payloadType === PayloadType.GroupText) {
         const result = GroupTextPayloadDecoder.decode(payloadBytes, {
+          ...options,
+          includeSegments: includeStructure,
+          segmentOffset: 0
+        });
+        decodedPayload = result;
+        if (result?.segments) {
+          payloadSegments.push(...result.segments);
+          delete result.segments;
+        }
+      } else if (payloadType === PayloadType.GroupData) {
+        const result = GroupDataPayloadDecoder.decode(payloadBytes, {
           ...options,
           includeSegments: includeStructure,
           segmentOffset: 0

@@ -50,6 +50,18 @@ export interface GroupTextPayload extends BasePayload {
   };
 }
 
+export interface GroupDataPayload extends BasePayload {
+  channelHash: string;
+  cipherMac: string;
+  ciphertext: string; // raw encrypted data as hex
+  ciphertextLength: number;
+  decrypted?: {
+    dataType: number; // uint16, see MeshCore number_allocations.md
+    dataLength: number;
+    data: string; // hex
+  };
+}
+
 export interface RequestPayload extends BasePayload {
   destinationHash: string;
   sourceHash: string;
@@ -160,6 +172,7 @@ export type PayloadData =
   | AdvertPayload 
   | TracePayload 
   | GroupTextPayload 
+  | GroupDataPayload 
   | RequestPayload 
   | TextMessagePayload 
   | AnonRequestPayload 

@@ -12,6 +12,7 @@ export type {
   AdvertPayload, 
   TracePayload, 
   GroupTextPayload, 
+  GroupDataPayload, 
   RequestPayload, 
   TextMessagePayload, 
   AnonRequestPayload, 
